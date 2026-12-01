@@ -1,0 +1,6 @@
+# working copies, not part of the site
+_preview/
+backup_v1/
+
+# macOS
+.DS_Store

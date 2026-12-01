@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ProLA is a proprioception-aware low-rank adaptation method for Vision-Language-Action models that gives each modality its own low-rank space, balances their scales, and reweights them at each flow timestep.">
+  <meta name="keywords" content="ProLA, proprioception, low-rank adaptation, LoRA, vision-language-action, VLA, robot learning, parameter-efficient fine-tuning">
+  <meta name="theme-color" content="#ffffff">
+  <title>ProLA: Proprioception-Aware Low-Rank Adaptation for Vision-Language-Action Models</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./static/css/index.css?v=9">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 1%22%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="publication-header">
+    <div class="wrap">
+      <div class="logo-bar" aria-label="Participating institutions">
+        <span class="logo-lockup logo-aim">
+          <img src="./static/images/logos/aim-lab-mark.png" alt="">
+          <span class="logo-text">AIM Lab</span>
+        </span>
+        <img class="logo logo-skku" src="./static/images/logos/skku-signature-horizontal-color.svg" alt="Sungkyunkwan University">
+        <span class="logo-lockup logo-naver">
+          <img src="./static/images/logos/naver-logotype-green.svg" alt="NAVER">
+          <span class="logo-text">AI Lab</span>
+        </span>
+        <span class="logo-lockup logo-inha">
+          <img src="./static/images/logos/inha-symbol.png" alt="">
+          <span class="logo-text">Inha University</span>
+        </span>
+      </div>
+
+      <h1><span class="title-name">ProLA</span>: Proprioception-Aware Low-Rank Adaptation <br>for Vision-Language-Action Models</h1>
+
+      <p class="authors" aria-label="Authors">
+        <span>Josep Marques<sup>1,*</sup></span>,
+        <span>Aecheon Jung<sup>2,*</sup></span>,
+        <span>Woohyeok Bang<sup>2</sup></span>,
+        <span>Soyun Choi<sup>2</sup></span>,<br>
+        <span>Seunggyu Kim<sup>1</sup></span>,
+        <span>Taekyung Kim<sup>3</sup></span>,
+        <span>Sunwoo Lee<sup>4</sup></span>,
+        <span>Sungeun Hong<sup>1,&dagger;</sup></span>
+      </p>
+      <p class="affiliations">
+        <span class="line"><sup>1</sup>Department of Artificial Intelligence Convergence, Sungkyunkwan University</span>
+        <span class="line"><sup>2</sup>Department of Immersive Media Engineering, Sungkyunkwan University</span>
+        <span class="line"><span><sup>3</sup>NAVER AI Lab</span><span><sup>4</sup>Inha University</span></span>
+      </p>
+      <p class="notes"><sup>*</sup>Equal contribution <span class="sep" aria-hidden="true">&middot;</span> <sup>&dagger;</sup>Corresponding author</p>
+
+      <div class="buttons" aria-label="Resources">
+        <button class="btn" type="button" disabled aria-label="arXiv paper, coming soon"><svg aria-hidden="true"><use href="#icon-document"></use></svg>arXiv<small>Soon</small></button>
+        <button class="btn" type="button" disabled aria-label="Code, coming soon"><svg aria-hidden="true"><use href="#icon-code"></use></svg>Code<small>Soon</small></button>
+        <button class="btn" type="button" disabled aria-label="Video, coming soon"><svg aria-hidden="true"><use href="#icon-play"></use></svg>Video<small>Soon</small></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <section class="hook" aria-label="LoRA and ProLA rollouts on LIBERO">
+      <div class="wrap">
+        <div class="compare">
+          <div class="tabs" role="tablist" aria-label="LIBERO suite">
+            <button class="tab" role="tab" id="tab-spatial" aria-controls="panel-spatial" aria-selected="true">LIBERO-Spatial</button>
+            <button class="tab" role="tab" id="tab-goal" aria-controls="panel-goal" aria-selected="false" tabindex="-1">LIBERO-Goal</button>
+            <button class="tab" role="tab" id="tab-long" aria-controls="panel-long" aria-selected="false" tabindex="-1">LIBERO-Long</button>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-spatial" aria-labelledby="tab-spatial">
+            <div class="pair">
+              <figure class="clip">
+                <div class="video-ph has-video">
+                  <video src="./static/videos/video1.mp4" muted loop playsinline preload="metadata" aria-label="LIBERO-Spatial rollout with LoRA: the task fails"></video>
+                  <span class="tag tag-lora">LoRA</span>
+                </div>
+                <figcaption class="clip-cap">
+                  <span class="clip-outcome is-fail"><svg aria-hidden="true"><use href="#icon-cross"></use></svg>Task failed</span>
+                </figcaption>
+              </figure>
+              <figure class="clip">
+                <div class="video-ph has-video">
+                  <video src="./static/videos/video2.mp4" muted loop playsinline preload="metadata" aria-label="LIBERO-Spatial rollout with ProLA: the task succeeds"></video>
+                  <span class="tag tag-prola">ProLA</span>
+                </div>
+                <figcaption class="clip-cap">
+                  <span class="clip-outcome is-success"><svg aria-hidden="true"><use href="#icon-check"></use></svg>Task succeeded</span>
+                </figcaption>
+              </figure>
+            </div>
+            <p class="instruction"><span>Task</span> &ldquo;Pick up the black bowl on the cookie box and place it on the plate&rdquo;</p>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-goal" aria-labelledby="tab-goal" hidden>
+            <div class="pair">
+              <figure class="clip">
+                <div class="video-ph has-video">
+                  <video src="./static/videos/video3.mp4" muted loop playsinline preload="metadata" aria-label="LIBERO-Goal rollout with LoRA: the task fails"></video>
+                  <span class="tag tag-lora">LoRA</span>
+                </div>
+                <figcaption class="clip-cap">
+                  <span class="clip-outcome is-fail"><svg aria-hidden="true"><use href="#icon-cross"></use></svg>Task failed</span>
+                </figcaption>
+              </figure>
+              <figure class="clip">
+                <div class="video-ph has-video">
+                  <video src="./static/videos/video4.mp4" muted loop playsinline preload="metadata" aria-label="LIBERO-Goal rollout with ProLA: the task succeeds"></video>
+                  <span class="tag tag-prola">ProLA</span>
+                </div>
+                <figcaption class="clip-cap">
+                  <span class="clip-outcome is-success"><svg aria-hidden="true"><use href="#icon-check"></use></svg>Task succeeded</span>
+                </figcaption>
+              </figure>
+            </div>
+            <p class="instruction"><span>Task</span> &ldquo;Put the cream cheese in the bowl&rdquo;</p>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-long" aria-labelledby="tab-long" hidden>
+            <div class="pair">
+              <figure class="clip">
+                <div class="video-ph has-video">
+                  <video src="./static/videos/video5.mp4" muted loop playsinline preload="metadata" aria-label="LIBERO-Long rollout with LoRA: the task fails"></video>
+                  <span class="tag tag-lora">LoRA</span>
+                </div>
+                <figcaption class="clip-cap">
+                  <span class="clip-outcome is-fail"><svg aria-hidden="true"><use href="#icon-cross"></use></svg>Task failed</span>
+                </figcaption>
+              </figure>
+              <figure class="clip">
+                <div class="video-ph has-video">
+                  <video src="./static/videos/video6.mp4" muted loop playsinline preload="metadata" aria-label="LIBERO-Long rollout with ProLA: the task succeeds"></video>
+                  <span class="tag tag-prola">ProLA</span>
+                </div>
+                <figcaption class="clip-cap">
+                  <span class="clip-outcome is-success"><svg aria-hidden="true"><use href="#icon-check"></use></svg>Task succeeded</span>
+                </figcaption>
+              </figure>
+            </div>
+            <p class="instruction"><span>Task</span> &ldquo;Put both the cream cheese box and the butter in the basket&rdquo;</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="statement" aria-labelledby="statement-heading">
+      <div class="wrap">
+        <h2 id="statement-heading" class="statement-title">Existing VLA adapters <span class="accent">discard proprioception.</span></h2>
+        <p class="tldr">Proprioception is key in robot control. It provides direct evidence of the robot&rsquo;s position, which is essential for planning its next actions.</p>
+
+        <figure class="channel channel2" data-style="ribbon" aria-label="How much of the adapter output comes from proprioception, for each method">
+          <div class="channel-stage">
+            <canvas class="channel-canvas" aria-hidden="true"></canvas>
+          </div>
+          <div class="m-switch" role="radiogroup" aria-label="Adapter method">
+            <button type="button" class="m-btn" role="radio" aria-checked="true" data-name="LoRA" data-use="0.4" data-gain="0.6">LoRA</button>
+            <button type="button" class="m-btn" role="radio" aria-checked="false" data-name="GraLoRA" data-use="0.15" data-gain="0.0" tabindex="-1">GraLoRA</button>
+            <button type="button" class="m-btn" role="radio" aria-checked="false" data-name="RandLoRA" data-use="0.3" data-gain="0.4" tabindex="-1">RandLoRA</button>
+            <button type="button" class="m-btn" role="radio" aria-checked="false" data-name="MokA" data-use="0.89" data-gain="-0.5" tabindex="-1">MokA</button>
+            <button type="button" class="m-btn" role="radio" aria-checked="false" data-name="ABBA" data-use="4.2" data-gain="0.2" tabindex="-1">ABBA</button>
+            <button type="button" class="m-btn is-prola" role="radio" aria-checked="false" data-name="ProLA" data-use="11.5" data-gain="5.0" tabindex="-1">ProLA</button>
+          </div>
+          <p class="sr-only" aria-live="polite" id="channel-live">LoRA. 0.4% of the adapter output comes from proprioception. Adding proprioception changes success by +0.6 percentage points.</p>
+        </figure>
+      </div>
+    </section>
+
+    <section class="cause-idea" aria-labelledby="idea-heading">
+      <div class="wrap">
+        <div class="ci-head">
+          <p class="eyebrow">The idea</p>
+          <h2 class="ci-title" id="idea-heading">ProLA balances every modality before fusing them.</h2>
+          <p class="ci-text">A shared projection underuses the robot&rsquo;s state. Separating the modalities is not enough because the differences in scale remain. ProLA compresses, normalizes and reweights each input at every step of action generation.</p>
+        </div>
+        <img class="ci-legend" src="./static/images/figure1.png" alt="Legend. Blue is vision, yellow is language, green is proprioception." width="1395" height="134">
+        <div class="ci-row">
+          <figure class="ci-panel" style="--i: 0">
+            <img src="./static/images/figure2.png" alt="Shared projection. Proprioception is a thin slice of the input and is suppressed after compression, leading to state underuse." width="767" height="1417" loading="lazy">
+            <figcaption>Shared projection</figcaption>
+          </figure>
+          <figure class="ci-panel" style="--i: 1">
+            <img src="./static/images/figure3.png" alt="Separated projection. Each modality has its own path, but their feature scales remain imbalanced." width="767" height="1417" loading="lazy">
+            <figcaption>Separated projection</figcaption>
+          </figure>
+          <figure class="ci-panel is-prola" style="--i: 2">
+            <img src="./static/images/figure4.png" alt="ProLA. Each modality is compressed separately, normalized, and reweighted by a timestep-conditioned gate before fusion, leading to state utilization." width="767" height="1417" loading="lazy">
+            <figcaption>ProLA</figcaption>
+          </figure>
+        </div>
+
+        <details class="ci-details">
+          <summary>Architecture details</summary>
+          <img src="./static/images/figure5.png" alt="Overview of ProLA. The pretrained VLA policy with a frozen DiT flow head conditioned on DINOv2, CLIP and robot state features, with ProLA as a trainable residual branch. The ProLA adapter compresses each modality, applies RMS normalization, uses a timestep-conditioned gating network, then linear fusion and an output projection." width="2634" height="920" loading="lazy">
+        </details>
+      </div>
+    </section>
+
+    <section class="evidence" aria-labelledby="evidence-heading">
+      <div class="wrap ev-split">
+        <figure class="radar" aria-label="Radar chart of average success rate for six adapters across seven settings. ProLA is highest on every axis.">
+          <svg viewBox="0 0 600 540" role="img" aria-hidden="true"></svg>
+        </figure>
+        <div class="ev-text">
+          <h2 id="evidence-heading">ProLA leads in every setting.</h2>
+          <p class="lead">Two policies, two parameter budgets, perturbed deployment, joint training and a single camera view.</p>
+          <div class="radar-legend" role="group" aria-label="Methods to compare">
+              <button type="button" data-m="ProLA" aria-pressed="false" class="lg-prola"><span class="lg-line" aria-hidden="true"></span>ProLA</button>
+              <button type="button" data-m="LoRA" aria-pressed="false" class="lg-lora"><span class="lg-line" aria-hidden="true"></span>LoRA</button>
+              <button type="button" data-m="GraLoRA" aria-pressed="false" class="lg-gralora"><span class="lg-line" aria-hidden="true"></span>GraLoRA</button>
+              <button type="button" data-m="RandLoRA" aria-pressed="false" class="lg-randlora"><span class="lg-line" aria-hidden="true"></span>RandLoRA</button>
+              <button type="button" data-m="MokA" aria-pressed="false" class="lg-moka"><span class="lg-line" aria-hidden="true"></span>MokA</button>
+              <button type="button" data-m="ABBA" aria-pressed="false" class="lg-abba"><span class="lg-line" aria-hidden="true"></span>ABBA</button>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <details class="ev-details">
+          <summary>Full results</summary>
+          <div class="results">
+            <h3>LIBERO with the DiT-flow policy</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable DiT-flow policy results">
+          <table class="research-table" aria-label="Task success and inference efficiency on LIBERO with the DiT-flow policy under two adaptation budgets">
+          <thead><tr><th scope="col">Method</th><th scope="col">Venue</th><th scope="col">Spatial</th><th scope="col">Goal</th><th scope="col">Long</th><th scope="col">Average</th><th scope="col">Params</th><th scope="col">Chunks/s</th><th scope="col">Actions/s</th></tr></thead>
+          <tbody>
+          <tr class="budget-row"><th scope="rowgroup" colspan="9">Main adaptation configuration (&asymp;28K parameters)</th></tr>
+          <tr><th scope="row">LoRA</th><td>ICLR&rsquo;22</td><td>60.8 &plusmn; 2.3</td><td><u>73.7 &plusmn; 1.7</u></td><td>37.0 &plusmn; 1.6</td><td>57.2 &plusmn; 1.5</td><td>27,792</td><td>2.20</td><td>17.56</td></tr>
+          <tr><th scope="row">AdaLoRA</th><td>ICLR&rsquo;23</td><td>44.2 &plusmn; 2.4</td><td>59.6 &plusmn; 1.1</td><td>27.2 &plusmn; 2.0</td><td>43.7 &plusmn; 1.4</td><td>27,801</td><td>2.18</td><td>17.47</td></tr>
+          <tr><th scope="row">SHiRA</th><td>NeurIPS&rsquo;24</td><td>61.8 &plusmn; 2.9</td><td>72.8 &plusmn; 1.1</td><td>40.9 &plusmn; 1.3</td><td>58.5 &plusmn; 1.1</td><td>27,792</td><td>2.15</td><td>17.23</td></tr>
+          <tr><th scope="row">DeLoRA</th><td>ICLR&rsquo;25</td><td>41.1 &plusmn; 2.0</td><td>58.8 &plusmn; 1.3</td><td>24.8 &plusmn; 2.5</td><td>41.6 &plusmn; 1.2</td><td>27,793</td><td>2.17</td><td>17.44</td></tr>
+          <tr><th scope="row">GraLoRA</th><td>NeurIPS&rsquo;25</td><td>59.2 &plusmn; 1.7</td><td>69.8 &plusmn; 2.9</td><td>33.2 &plusmn; 1.1</td><td>54.0 &plusmn; 0.9</td><td>24,704</td><td>2.16</td><td>17.33</td></tr>
+          <tr><th scope="row">HiRA</th><td>ICLR&rsquo;25</td><td>56.1 &plusmn; 1.0</td><td>60.6 &plusmn; 1.1</td><td>31.8 &plusmn; 1.6</td><td>49.5 &plusmn; 0.4</td><td>27,792</td><td>2.22</td><td>17.79</td></tr>
+          <tr><th scope="row">RandLoRA</th><td>ICLR&rsquo;25</td><td>59.2 &plusmn; 1.1</td><td>71.9 &plusmn; 1.1</td><td>41.2 &plusmn; 1.6</td><td>57.5 &plusmn; 0.9</td><td>27,144</td><td>2.18</td><td>17.48</td></tr>
+          <tr><th scope="row">MokA<sup>&dagger;</sup></th><td>NeurIPS&rsquo;25</td><td>63.6 &plusmn; 1.3</td><td>71.8 &plusmn; 1.4</td><td>40.7 &plusmn; 1.6</td><td>58.7 &plusmn; 0.9</td><td>27,792</td><td>2.18</td><td>17.56</td></tr>
+          <tr><th scope="row">ABBA</th><td>ICLR&rsquo;26</td><td><u>67.2 &plusmn; 2.8</u></td><td>70.6 &plusmn; 2.6</td><td><u>42.3 &plusmn; 1.4</u></td><td><u>60.0 &plusmn; 1.3</u></td><td>30,880</td><td>2.25</td><td>18.04</td></tr>
+          <tr class="ours-row"><th scope="row"><strong>ProLA (Ours)</strong></th><td>&mdash;</td><td><strong>69.1 &plusmn; 1.5</strong></td><td><strong>75.4 &plusmn; 0.7</strong></td><td><strong>43.8 &plusmn; 0.9</strong></td><td><strong>62.8 &plusmn; 0.3</strong></td><td>28,400</td><td>2.17</td><td>17.39</td></tr>
+          </tbody>
+          <tbody>
+          <tr class="budget-row"><th scope="rowgroup" colspan="9">Increased adaptation budget (&asymp;43K parameters)</th></tr>
+          <tr><th scope="row">LoRA</th><td>ICLR&rsquo;22</td><td>68.9 &plusmn; 2.1</td><td>74.8 &plusmn; 0.7</td><td>43.4 &plusmn; 1.9</td><td>62.4 &plusmn; 0.8</td><td>43,232</td><td>2.17</td><td>17.43</td></tr>
+          <tr><th scope="row">AdaLoRA</th><td>ICLR&rsquo;23</td><td>51.8 &plusmn; 2.7</td><td>67.4 &plusmn; 2.6</td><td>34.0 &plusmn; 1.1</td><td>51.1 &plusmn; 1.4</td><td>43,246</td><td>2.20</td><td>17.59</td></tr>
+          <tr><th scope="row">SHiRA</th><td>NeurIPS&rsquo;24</td><td>66.6 &plusmn; 0.8</td><td><u>79.6 &plusmn; 1.6</u></td><td>44.9 &plusmn; 1.8</td><td>63.7 &plusmn; 0.7</td><td>43,232</td><td>2.15</td><td>17.22</td></tr>
+          <tr><th scope="row">DeLoRA</th><td>ICLR&rsquo;25</td><td>41.9 &plusmn; 1.4</td><td>54.9 &plusmn; 1.4</td><td>26.1 &plusmn; 1.3</td><td>41.0 &plusmn; 0.9</td><td>43,233</td><td>2.18</td><td>17.45</td></tr>
+          <tr><th scope="row">GraLoRA</th><td>NeurIPS&rsquo;25</td><td>70.8 &plusmn; 1.9</td><td><strong>80.2 &plusmn; 0.6</strong></td><td>44.1 &plusmn; 1.9</td><td><u>65.1 &plusmn; 1.1</u></td><td>43,232</td><td>2.16</td><td>17.33</td></tr>
+          <tr><th scope="row">HiRA</th><td>ICLR&rsquo;25</td><td>63.0 &plusmn; 3.0</td><td>62.2 &plusmn; 1.7</td><td>31.7 &plusmn; 1.3</td><td>52.3 &plusmn; 1.5</td><td>43,232</td><td>2.20</td><td>17.62</td></tr>
+          <tr><th scope="row">RandLoRA</th><td>ICLR&rsquo;25</td><td>67.6 &plusmn; 1.7</td><td>76.1 &plusmn; 1.5</td><td><strong>49.4 &plusmn; 2.6</strong></td><td>64.4 &plusmn; 0.8</td><td>44,548</td><td>2.17</td><td>17.41</td></tr>
+          <tr><th scope="row">MokA<sup>&dagger;</sup></th><td>NeurIPS&rsquo;25</td><td><u>72.8 &plusmn; 1.0</u></td><td>75.5 &plusmn; 0.9</td><td>45.8 &plusmn; 1.3</td><td>64.7 &plusmn; 0.7</td><td>41,668</td><td>2.19</td><td>17.57</td></tr>
+          <tr><th scope="row">ABBA</th><td>ICLR&rsquo;26</td><td>66.7 &plusmn; 1.1</td><td>78.0 &plusmn; 1.7</td><td>45.9 &plusmn; 1.7</td><td>63.5 &plusmn; 0.6</td><td>43,232</td><td>2.24</td><td>17.99</td></tr>
+          <tr class="ours-row"><th scope="row"><strong>ProLA (Ours)</strong></th><td>&mdash;</td><td><strong>75.2 &plusmn; 1.9</strong></td><td><u>79.6 &plusmn; 2.1</u></td><td><u>48.2 &plusmn; 1.0</u></td><td><strong>67.7 &plusmn; 0.8</strong></td><td>43,240</td><td>2.17</td><td>17.37</td></tr>
+          </tbody>
+          </table>
+          </div>
+            <h3>LIBERO with Diffusion Policy</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable Diffusion Policy results">
+          <table class="research-table compact-table" aria-label="Task success on LIBERO with Diffusion Policy">
+          <thead><tr><th scope="col">Method</th><th scope="col">Venue</th><th scope="col">Spatial</th><th scope="col">Goal</th><th scope="col">Long</th><th scope="col">Average</th><th scope="col">Params</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">LoRA</th><td>ICLR&rsquo;22</td><td>68.2 &plusmn; 1.4</td><td>73.9 &plusmn; 2.4</td><td>39.3 &plusmn; 1.0</td><td>60.5 &plusmn; 1.0</td><td>421,056</td></tr>
+          <tr><th scope="row">GraLoRA</th><td>NeurIPS&rsquo;25</td><td>68.0 &plusmn; 0.9</td><td>72.2 &plusmn; 3.2</td><td>36.6 &plusmn; 1.9</td><td>58.9 &plusmn; 1.4</td><td>374,272</td></tr>
+          <tr><th scope="row">RandLoRA</th><td>ICLR&rsquo;25</td><td>70.9 &plusmn; 2.3</td><td>74.9 &plusmn; 2.8</td><td>39.4 &plusmn; 2.3</td><td>61.7 &plusmn; 2.0</td><td>424,072</td></tr>
+          <tr><th scope="row">MokA<sup>&dagger;</sup></th><td>NeurIPS&rsquo;25</td><td>72.4 &plusmn; 2.0</td><td><u>76.0 &plusmn; 0.4</u></td><td><u>41.8 &plusmn; 2.6</u></td><td><u>63.4 &plusmn; 1.1</u></td><td>450,240</td></tr>
+          <tr><th scope="row">ABBA</th><td>ICLR&rsquo;26</td><td><u>73.8 &plusmn; 2.0</u></td><td>73.6 &plusmn; 1.7</td><td>38.8 &plusmn; 2.5</td><td>62.1 &plusmn; 1.4</td><td>467,840</td></tr>
+          <tr class="ours-row"><th scope="row"><strong>ProLA (Ours)</strong></th><td>&mdash;</td><td><strong>78.1 &plusmn; 1.2</strong></td><td><strong>80.2 &plusmn; 1.6</strong></td><td><strong>44.0 &plusmn; 1.4</strong></td><td><strong>67.4 &plusmn; 1.1</strong></td><td>439,104</td></tr>
+          </tbody>
+          </table>
+          </div>
+            <h3>Robustness on LIBERO-Plus</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable LIBERO-Plus robustness results">
+          <table class="research-table robustness-table" aria-label="Success rate under perturbations on LIBERO-Plus for two adaptation budgets">
+          <thead>
+          <tr class="group-header"><th scope="col" rowspan="2">Perturbation</th><th scope="colgroup" colspan="6">Main budget (&asymp;28K parameters)</th><th scope="colgroup" colspan="6" class="group-start">Increased budget (&asymp;43K parameters)</th></tr>
+          <tr><th scope="col">LoRA</th><th scope="col">Gra.</th><th scope="col">Rand.</th><th scope="col">MokA</th><th scope="col">ABBA</th><th scope="col" class="ours-col">ProLA</th><th scope="col" class="group-start">LoRA</th><th scope="col">Gra.</th><th scope="col">Rand.</th><th scope="col">MokA</th><th scope="col">ABBA</th><th scope="col" class="ours-col">ProLA</th></tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row">Lighting</th><td>28.6</td><td>34.8</td><td>32.7</td><td>34.6</td><td><strong>46.4</strong></td><td class="ours-col"><u>45.3</u></td><td class="group-start">45.2</td><td>40.7</td><td>41.0</td><td>42.5</td><td><u>50.8</u></td><td class="ours-col"><strong>52.9</strong></td></tr>
+          <tr><th scope="row">Background</th><td>18.0</td><td>16.4</td><td>13.8</td><td>17.8</td><td><strong>19.6</strong></td><td class="ours-col"><u>19.4</u></td><td class="group-start">23.3</td><td>21.6</td><td>11.1</td><td>22.1</td><td><strong>26.0</strong></td><td class="ours-col"><u>25.0</u></td></tr>
+          <tr><th scope="row">Robot initialization</th><td><u>30.9</u></td><td>27.8</td><td>24.3</td><td>28.3</td><td><u>30.9</u></td><td class="ours-col"><strong>32.2</strong></td><td class="group-start">32.0</td><td>33.5</td><td>28.6</td><td>35.2</td><td><u>35.9</u></td><td class="ours-col"><strong>38.5</strong></td></tr>
+          <tr><th scope="row">Object layout</th><td>28.4</td><td>31.5</td><td>29.7</td><td>34.0</td><td><strong>37.0</strong></td><td class="ours-col"><u>35.3</u></td><td class="group-start">34.2</td><td><u>42.6</u></td><td>36.5</td><td>37.7</td><td>38.9</td><td class="ours-col"><strong>43.5</strong></td></tr>
+          <tr><th scope="row">Sensor noise</th><td><strong>10.0</strong></td><td><u>9.7</u></td><td>4.7</td><td>8.6</td><td>8.7</td><td class="ours-col">9.3</td><td class="group-start">8.5</td><td><u>11.4</u></td><td>5.9</td><td>8.1</td><td>6.5</td><td class="ours-col"><strong>12.2</strong></td></tr>
+          <tr><th scope="row">Camera</th><td><u>10.2</u></td><td>5.8</td><td>5.5</td><td>8.9</td><td><strong>10.6</strong></td><td class="ours-col"><u>10.2</u></td><td class="group-start">8.2</td><td><u>10.5</u></td><td>5.8</td><td>9.7</td><td>9.2</td><td class="ours-col"><strong>13.3</strong></td></tr>
+          <tr><th scope="row">Language</th><td>9.6</td><td>9.0</td><td><u>10.9</u></td><td>10.0</td><td>9.1</td><td class="ours-col"><strong>13.7</strong></td><td class="group-start">11.2</td><td><strong>14.2</strong></td><td><u>13.4</u></td><td>11.5</td><td>10.8</td><td class="ours-col">11.3</td></tr>
+          </tbody>
+          <tbody>
+          <tr><th scope="row">Average</th><td>19.4</td><td>19.3</td><td>17.4</td><td>20.3</td><td><u>23.2</u></td><td class="ours-col"><strong>23.6</strong></td><td class="group-start">22.6</td><td>24.6</td><td>20.1</td><td>23.4</td><td><u>24.7</u></td><td class="ours-col"><strong>27.5</strong></td></tr>
+          </tbody>
+          </table>
+          </div>
+            <div class="results-pair">
+              <div>
+                <h3>Joint training on all suites</h3>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable joint training results">
+                <table class="research-table pair-table" aria-label="Task success on LIBERO with adapters jointly trained on all suites">
+                <thead><tr><th scope="col">Method</th><th scope="col">Params</th><th scope="col">Spatial</th><th scope="col">Goal</th><th scope="col">Long</th><th scope="col">Average</th></tr></thead>
+                <tbody>
+                <tr><th scope="row">LoRA</th><td>27,792</td><td>38.2 &plusmn; 1.7</td><td>47.9 &plusmn; 2.3</td><td>23.9 &plusmn; 1.1</td><td>36.7 &plusmn; 1.4</td></tr>
+                <tr><th scope="row">GraLoRA</th><td>24,704</td><td>41.6 &plusmn; 2.3</td><td>49.5 &plusmn; 2.0</td><td>22.5 &plusmn; 1.5</td><td>37.9 &plusmn; 1.1</td></tr>
+                <tr><th scope="row">RandLoRA</th><td>27,144</td><td>38.3 &plusmn; 0.6</td><td>53.8 &plusmn; 2.0</td><td>27.0 &plusmn; 1.5</td><td>39.7 &plusmn; 0.6</td></tr>
+                <tr><th scope="row">MokA<sup>&dagger;</sup></th><td>27,792</td><td>45.0 &plusmn; 1.7</td><td>55.6 &plusmn; 0.8</td><td><strong>29.3 &plusmn; 1.7</strong></td><td>43.3 &plusmn; 0.7</td></tr>
+                <tr><th scope="row">ABBA</th><td>30,880</td><td><u>49.5 &plusmn; 2.5</u></td><td><u>58.8 &plusmn; 2.4</u></td><td><u>28.4 &plusmn; 2.1</u></td><td><u>45.6 &plusmn; 0.6</u></td></tr>
+                <tr class="ours-row"><th scope="row"><strong>ProLA</strong></th><td>28,400</td><td><strong>54.2 &plusmn; 1.9</strong></td><td><strong>59.2 &plusmn; 0.6</strong></td><td>25.6 &plusmn; 0.9</td><td><strong>46.3 &plusmn; 0.6</strong></td></tr>
+                </tbody>
+                </table>
+                </div>
+              </div>
+              <div>
+                <h3>Single camera view</h3>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable single-view results">
+                <table class="research-table pair-table" aria-label="Task success on LIBERO with only the third-person camera and proprioception">
+                <thead><tr><th scope="col">Method</th><th scope="col">Params</th><th scope="col">Spatial</th><th scope="col">Goal</th><th scope="col">Long</th><th scope="col">Average</th></tr></thead>
+                <tbody>
+                <tr><th scope="row">LoRA</th><td>18,576</td><td>57.4 &plusmn; 1.6</td><td>66.8 &plusmn; 2.0</td><td>31.0 &plusmn; 1.7</td><td>51.7 &plusmn; 0.9</td></tr>
+                <tr><th scope="row">GraLoRA</th><td>16,512</td><td>54.8 &plusmn; 1.9</td><td>68.0 &plusmn; 1.7</td><td>28.5 &plusmn; 0.9</td><td>50.5 &plusmn; 1.1</td></tr>
+                <tr><th scope="row">RandLoRA</th><td>21,000</td><td>57.6 &plusmn; 1.7</td><td><strong>73.3 &plusmn; 1.1</strong></td><td>32.9 &plusmn; 1.7</td><td><u>54.6 &plusmn; 1.3</u></td></tr>
+                <tr><th scope="row">MokA<sup>&dagger;</sup></th><td>21,648</td><td>58.6 &plusmn; 1.5</td><td>67.4 &plusmn; 1.8</td><td><u>33.2 &plusmn; 1.8</u></td><td>53.1 &plusmn; 0.5</td></tr>
+                <tr><th scope="row">ABBA</th><td>20,640</td><td><u>60.4 &plusmn; 1.3</u></td><td>70.2 &plusmn; 1.6</td><td>31.1 &plusmn; 1.3</td><td>53.9 &plusmn; 0.5</td></tr>
+                <tr class="ours-row"><th scope="row"><strong>ProLA</strong></th><td>20,208</td><td><strong>64.1 &plusmn; 0.8</strong></td><td><u>73.1 &plusmn; 2.8</u></td><td><strong>35.9 &plusmn; 1.3</strong></td><td><strong>57.7 &plusmn; 1.2</strong></td></tr>
+                </tbody>
+                </table>
+                </div>
+              </div>
+            </div>
+            <h3>Component ablation</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable component ablation results">
+          <table class="research-table compact-table" aria-label="Component ablation of ProLA on LIBERO">
+          <thead><tr><th scope="col">Method</th><th scope="col">Params</th><th scope="col">Spatial</th><th scope="col">Goal</th><th scope="col">Long</th><th scope="col">Average</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">LoRA (<em>r</em> = 9)</th><td>27,792</td><td>60.8</td><td>73.7</td><td>37.0</td><td>57.2</td></tr>
+          <tr><th scope="row" class="indent-cell">+ Norm.</th><td>27,792</td><td>59.6</td><td>70.2</td><td>37.3</td><td>55.7</td></tr>
+          <tr><th scope="row" class="indent-cell">+ Prop. scaling (&times;10)</th><td>27,792</td><td>63.0</td><td><u>74.8</u></td><td>37.6</td><td>58.5</td></tr>
+          <tr><th scope="row" class="indent-cell">+ Prop. scaling (&times;100)</th><td>27,792</td><td>64.9</td><td>68.4</td><td>39.5</td><td>57.6</td></tr>
+          </tbody>
+          <tbody>
+          <tr><th scope="row">ProLA (base)</th><td>27,919</td><td>63.2</td><td>68.4</td><td>38.5</td><td>56.7</td></tr>
+          <tr><th scope="row" class="indent-cell">+ Norm.</th><td>27,919</td><td><u>66.3</u></td><td>68.4</td><td><u>42.4</u></td><td><u>59.0</u></td></tr>
+          <tr><th scope="row" class="indent-cell">+ Gate</th><td>28,400</td><td>62.4</td><td>73.4</td><td>40.0</td><td>58.6</td></tr>
+          <tr class="ours-row"><th scope="row" class="indent-cell"><strong>+ Norm. + Gate (ProLA)</strong></th><td>28,400</td><td><strong>69.1</strong></td><td><strong>75.4</strong></td><td><strong>43.8</strong></td><td><strong>62.8</strong></td></tr>
+          </tbody>
+          </table>
+          </div>
+            <p class="results-note">Success rates (%) are the mean over five seeds. Best results are in bold and second-best are underlined. <sup>&dagger;</sup>For MokA we report its &ldquo;Uni LoRA + MM LoRA&rdquo; baseline.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="critical" aria-labelledby="critical-heading">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="critical-heading">The gains are largest where precision matters.</h2>
+          <p class="lead">Pushing needs constant contact and small objects need precise positioning. Both depend on the robot&rsquo;s state.</p>
+        </div>
+        <div class="crit-grid">
+          <figure class="crit-task">
+            <figcaption class="crit-name">Pushing</figcaption>
+            <div class="pair">
+              <div class="clip">
+                <div class="video-ph has-video">
+                  <video src="./static/videos/video7.mp4" muted loop playsinline preload="metadata" aria-label="Pushing with LoRA: the task fails"></video>
+                  <span class="tag tag-lora">LoRA</span>
+                </div>
+                <p class="clip-cap"><span class="clip-outcome is-fail"><svg aria-hidden="true"><use href="#icon-cross"></use></svg>Task failed</span></p>
+              </div>
+              <div class="clip">
+                <div class="video-ph has-video">
+                  <video src="./static/videos/video8.mp4" muted loop playsinline preload="metadata" aria-label="Pushing with ProLA: the task succeeds"></video>
+                  <span class="tag tag-prola">ProLA</span>
+                </div>
+                <p class="clip-cap"><span class="clip-outcome is-success"><svg aria-hidden="true"><use href="#icon-check"></use></svg>Task succeeded</span></p>
+              </div>
+            </div>
+            <p class="crit-stats"><span class="big">80.4%</span> ProLA <span class="sep">&middot;</span> 61.6% LoRA</p>
+          </figure>
+          <figure class="crit-task">
+            <figcaption class="crit-name">Small object manipulation</figcaption>
+            <div class="pair">
+              <div class="clip">
+                <div class="video-ph has-video">
+                  <video src="./static/videos/video5.mp4" muted loop playsinline preload="metadata" aria-label="Small object manipulation with LoRA: the task fails"></video>
+                  <span class="tag tag-lora">LoRA</span>
+                </div>
+                <p class="clip-cap"><span class="clip-outcome is-fail"><svg aria-hidden="true"><use href="#icon-cross"></use></svg>Task failed</span></p>
+              </div>
+              <div class="clip">
+                <div class="video-ph has-video">
+                  <video src="./static/videos/video6.mp4" muted loop playsinline preload="metadata" aria-label="Small object manipulation with ProLA: the task succeeds"></video>
+                  <span class="tag tag-prola">ProLA</span>
+                </div>
+                <p class="clip-cap"><span class="clip-outcome is-success"><svg aria-hidden="true"><use href="#icon-check"></use></svg>Task succeeded</span></p>
+              </div>
+            </div>
+            <p class="crit-stats"><span class="big">53.6%</span> ProLA <span class="sep">&middot;</span> 39.4% LoRA</p>
+          </figure>
+        </div>
+        <details class="ev-details">
+          <summary>Failure analysis</summary>
+          <p class="details-text">We sort every failed rollout by what the gripper did. On Spatial and Goal, ProLA has the fewest failures after a grasp.</p>
+          <img src="./static/images/figure6.png" alt="Failure composition by observed contact and grasp on LIBERO-Spatial, Goal and Long. ProLA has the fewest failures after an observed grasp on Spatial and Goal." width="2001" height="834" loading="lazy">
+        </details>
+      </div>
+    </section>
+
+    <section class="realworld" aria-labelledby="real-heading">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="real-heading">SO-101 Robot Evaluation</h2>
+          <p class="lead">Our real-world experiments are small-scale given our resources. While we show promising performance compared with standard LoRA, it would be great for future work to explore more diverse tasks and bigger setups, including more complex single-arm manipulation, dual-arm manipulation, or humanoids.</p>
+        </div>
+
+        <div class="rw-media">
+          <figure class="rw-setup">
+            <a href="./static/images/figure7.jpg" target="_blank" rel="noopener"><img class="rw-photo" src="./static/images/figure7.jpg" alt="Top view of the real-world setup: SO-101 arm in the centre, a source plate with the red target block and two distractors on the left, a basket with three bins and loose objects at the top, and the target bowl on the right" width="1950" height="886" loading="lazy"></a>
+            <figcaption>Setup overview</figcaption>
+          </figure>
+          <div class="rw-clips">
+            <div class="clip">
+              <div class="video-ph has-video rw-ph">
+                <video src="./static/videos/video9.mp4" muted loop playsinline preload="metadata" aria-label="Three real-robot rollouts with LoRA, shown at 3x speed: all three fail to place the red block"></video>
+                <span class="tag tag-lora">LoRA</span>
+              </div>
+              <p class="clip-cap"><span class="clip-outcome is-fail"><svg aria-hidden="true"><use href="#icon-cross"></use></svg>Task failed</span></p>
+            </div>
+            <div class="clip">
+              <div class="video-ph has-video rw-ph">
+                <video src="./static/videos/video10.mp4" muted loop playsinline preload="metadata" aria-label="Two real-robot rollouts with ProLA, shown at 3x speed: both place the red block successfully"></video>
+                <span class="tag tag-prola">ProLA</span>
+              </div>
+              <p class="clip-cap"><span class="clip-outcome is-success"><svg aria-hidden="true"><use href="#icon-check"></use></svg>Task succeeded</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rw-results">
+          <div class="rw-summary">
+            <p class="rw-avg"><span class="from">27%</span><span class="arrow" aria-hidden="true">&rarr;</span><span class="to">40%</span></p>
+            <p class="rw-avg-label">Average success rate over four tasks, LoRA to ProLA</p>
+          </div>
+          <div class="rw-task">
+            <p class="rw-name">Task 1</p>
+            <div class="rw-bars" aria-label="Task 1 success rate. LoRA 28%, ProLA 32%">
+              <div class="rw-bar"><span class="rw-lab">LoRA</span><span class="rw-track"><span class="rw-fill" style="--v: 28"></span></span><span class="rw-num">28%</span></div>
+              <div class="rw-bar is-prola"><span class="rw-lab">ProLA</span><span class="rw-track"><span class="rw-fill" style="--v: 32"></span></span><span class="rw-num">32%</span></div>
+            </div>
+          </div>
+          <div class="rw-task">
+            <p class="rw-name">Task 2</p>
+            <div class="rw-bars" aria-label="Task 2 success rate. LoRA 24%, ProLA 48%">
+              <div class="rw-bar"><span class="rw-lab">LoRA</span><span class="rw-track"><span class="rw-fill" style="--v: 24"></span></span><span class="rw-num">24%</span></div>
+              <div class="rw-bar is-prola"><span class="rw-lab">ProLA</span><span class="rw-track"><span class="rw-fill" style="--v: 48"></span></span><span class="rw-num">48%</span></div>
+            </div>
+          </div>
+          <div class="rw-task">
+            <p class="rw-name">Task 3</p>
+            <div class="rw-bars" aria-label="Task 3 success rate. LoRA 32%, ProLA 40%">
+              <div class="rw-bar"><span class="rw-lab">LoRA</span><span class="rw-track"><span class="rw-fill" style="--v: 32"></span></span><span class="rw-num">32%</span></div>
+              <div class="rw-bar is-prola"><span class="rw-lab">ProLA</span><span class="rw-track"><span class="rw-fill" style="--v: 40"></span></span><span class="rw-num">40%</span></div>
+            </div>
+          </div>
+          <div class="rw-task">
+            <p class="rw-name">Task 4</p>
+            <div class="rw-bars" aria-label="Task 4 success rate. LoRA 24%, ProLA 40%">
+              <div class="rw-bar"><span class="rw-lab">LoRA</span><span class="rw-track"><span class="rw-fill" style="--v: 24"></span></span><span class="rw-num">24%</span></div>
+              <div class="rw-bar is-prola"><span class="rw-lab">ProLA</span><span class="rw-track"><span class="rw-fill" style="--v: 40"></span></span><span class="rw-num">40%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="citation" aria-labelledby="citation-heading">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="citation-heading">Citation</h2>
+        </div>
+        <div class="bibtex">
+          <div class="bibtex-bar">
+            <span class="bibtex-label">BibTeX</span>
+            <span class="soon-pill">Coming soon</span>
+          </div>
+          <pre class="bibtex-body"><code>The BibTeX entry will be available here soon.</code></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="icon-document" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6zM14 2v5h5M9 12h6M9 16h6"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="icon-cross" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
+  </svg>
+
+  <script>
+    (function () {
+      var sec = document.querySelector('.cause-idea');
+      if (!sec) return;
+      if (!('IntersectionObserver' in window)) { sec.classList.add('is-visible'); return; }
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (e) { if (e.isIntersecting) { sec.classList.add('is-visible'); io.disconnect(); } });
+      }, { threshold: 0.25 });
+      io.observe(sec);
+    })();
+
+    var hookVideos = (function () {
+      var section = document.querySelector('.hook');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var all = Array.prototype.slice.call(section.querySelectorAll('video'));
+      if (reduce) all.forEach(function (v) { v.controls = true; });
+      function isShown(v) { return !v.closest('.panel').hidden; }
+      function sync() {
+        all.forEach(function (v) {
+          if (isShown(v)) {
+            v.preload = 'auto';
+            v.currentTime = 0;
+            if (!reduce) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+          } else {
+            v.pause();
+          }
+        });
+      }
+      sync();
+      return { sync: sync };
+    })();
+
+    (function () {
+      var vids = Array.prototype.slice.call(document.querySelectorAll('main video')).filter(function (v) { return !v.closest('.hook'); });
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !('IntersectionObserver' in window)) { vids.forEach(function (v) { v.controls = true; }); return; }
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (e) {
+          if (e.isIntersecting) { e.target.preload = 'auto'; var p = e.target.play(); if (p && p.catch) p.catch(function () {}); }
+          else e.target.pause();
+        });
+      }, { threshold: 0.25 });
+      vids.forEach(function (v) { io.observe(v); });
+    })();
+
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+      function select(tab) {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        });
+        hookVideos.sync();
+      }
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener('click', function () { select(tab); });
+        tab.addEventListener('keydown', function (e) {
+          var next = null;
+          if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+          if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+          if (next) { e.preventDefault(); select(next); next.focus(); }
+        });
+      });
+    })();
+</script>
+  <script src="./static/js/channel2.js"></script>
+  <script src="./static/js/radar.js?v=6"></script>
+</body>
+</html>
