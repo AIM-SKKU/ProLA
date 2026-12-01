@@ -112,12 +112,8 @@ sup {
   color: var(--prola);
 }
 
-.logo-naver img {
-  height: 18px;
-}
-
-.logo-naver .logo-text {
-  color: #03c75a;
+.logo-naver {
+  height: 40px;
 }
 
 .logo-inha img {
@@ -401,8 +397,8 @@ sup {
     height: 32px;
   }
 
-  .logo-naver img {
-    height: 15px;
+  .logo-naver {
+    height: 32px;
   }
 
   .logo-text {
