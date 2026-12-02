@@ -149,6 +149,17 @@ sup {
   white-space: nowrap;
 }
 
+.authors a {
+  color: var(--prola);
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+}
+
+.authors a:hover,
+.authors a:focus-visible {
+  text-decoration: underline;
+}
+
 .affiliations {
   color: var(--muted);
   font-size: 0.88rem;
