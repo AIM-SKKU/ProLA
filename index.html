@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="./static/css/index.css?v=10">
+  <link rel="stylesheet" href="./static/css/index.css?v=12">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 1%22%3E%3C/svg%3E">
 </head>
 <body>
@@ -51,7 +51,7 @@
       <p class="notes"><sup>*</sup>Equal contribution <span class="sep" aria-hidden="true">&middot;</span> <sup>&dagger;</sup>Corresponding author</p>
 
       <div class="buttons" aria-label="Resources">
-        <button class="btn" type="button" disabled aria-label="arXiv paper, coming soon"><svg aria-hidden="true"><use href="#icon-document"></use></svg>arXiv<small>Soon</small></button>
+        <a class="btn" href="https://arxiv.org/pdf/2612.01526" target="_blank" rel="noopener" aria-label="arXiv paper (PDF)"><svg aria-hidden="true"><use href="#icon-document"></use></svg>arXiv</a>
         <button class="btn" type="button" disabled aria-label="Code, coming soon"><svg aria-hidden="true"><use href="#icon-code"></use></svg>Code<small>Soon</small></button>
         <button class="btn" type="button" disabled aria-label="Video, coming soon"><svg aria-hidden="true"><use href="#icon-play"></use></svg>Video<small>Soon</small></button>
       </div>
@@ -474,9 +474,15 @@
         <div class="bibtex">
           <div class="bibtex-bar">
             <span class="bibtex-label">BibTeX</span>
-            <span class="soon-pill">Coming soon</span>
+            <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre class="bibtex-body"><code>The BibTeX entry will be available here soon.</code></pre>
+          <pre class="bibtex-body"><code>@article{marques2026prola,
+  title={ProLA: Proprioception-Aware Low-Rank Adaptation for Vision-Language-Action Models},
+  author={Josep Marques and Aecheon Jung and Woohyeok Bang and Soyun Choi and Seunggyu Kim and Taekyung Kim and Sunwoo Lee and Sungeun Hong},
+  journal={arXiv preprint arXiv:2612.01526},
+  year={2026},
+  url={https://arxiv.org/abs/2612.01526}
+}</code></pre>
         </div>
       </div>
     </section>
@@ -555,6 +561,23 @@
           if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
           if (next) { e.preventDefault(); select(next); next.focus(); }
         });
+      });
+    })();
+
+    (function () {
+      var btn = document.querySelector('.copy-btn');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var body = document.querySelector('.bibtex-body');
+        var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(body.textContent).then(done, function () {});
+        } else {
+          var r = document.createRange(); r.selectNodeContents(body);
+          var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+          try { document.execCommand('copy'); done(); } catch (e) {}
+          s.removeAllRanges();
+        }
       });
     })();
 </script>

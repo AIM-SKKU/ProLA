@@ -207,6 +207,16 @@ sup {
   width: 16px;
 }
 
+a.btn:hover,
+a.btn:focus-visible {
+  background: var(--prola);
+}
+
+a.btn:focus-visible {
+  outline: 2px solid var(--prola);
+  outline-offset: 3px;
+}
+
 .btn[disabled] {
   cursor: not-allowed;
   opacity: 0.88;
@@ -1246,26 +1256,37 @@ sup {
   text-transform: uppercase;
 }
 
-.soon-pill {
-  background: var(--prola-soft);
+.copy-btn {
+  background: var(--surface);
+  border: 1px solid var(--rule);
   border-radius: 999px;
+  color: var(--ink-2);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 14px;
+}
+
+.copy-btn:hover {
+  border-color: var(--prola);
   color: var(--prola);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 3px 10px;
-  text-transform: uppercase;
+}
+
+.copy-btn:focus-visible {
+  outline: 2px solid var(--prola);
+  outline-offset: 2px;
 }
 
 .bibtex-body {
-  color: var(--muted);
+  color: var(--ink-2);
   font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   font-size: 0.88rem;
   line-height: 1.6;
   margin: 0;
   overflow-x: auto;
   padding: 22px 18px;
-  white-space: pre-wrap;
+  white-space: pre;
 }
 
 @media (max-width: 700px) {
